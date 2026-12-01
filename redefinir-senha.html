@@ -1,71 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Nova senha | MISA BARBER</title>
-
-    <link rel="stylesheet" href="style.css?v=revisao-geral-1">
-
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#090D0A">
+    <meta name="description" content="Defina uma nova senha para sua conta MISA BARBER.">
+    <title>Redefinir senha | MISA BARBER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261201-profissional">
 </head>
-
 <body>
-
     <header class="topo">
         <a class="logo" href="index.html">MISA BARBER</a>
-
-        <nav>
-            <a href="index.html">Início</a>
-            <a href="login.html">Entrar</a>
-        </nav>
+        <nav><a href="index.html">Início</a><a href="login.html">Entrar</a></nav>
     </header>
-
     <main class="form-page">
-
         <form id="update-password-form" class="form-card">
-
-            <p class="eyebrow">RECUPERAÇÃO DE CONTA</p>
-
+            <p class="eyebrow">SEGURANÇA DA CONTA</p>
             <h1>Nova senha</h1>
-
-            <label>
-                Nova senha
-
-                <input
-                    id="new-password"
-                    type="password"
-                    required
-                    minlength="6"
-                    placeholder="Digite sua nova senha"
-                >
+            <p class="muted">Escolha uma senha nova com pelo menos 6 caracteres.</p>
+            <label>Nova senha
+                <div class="password-field">
+                    <input id="new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Digite sua nova senha">
+                    <button class="password-toggle" type="button" data-toggle-password="new-password" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                </div>
             </label>
-
-            <label>
-                Confirmar senha
-
-                <input
-                    id="confirm-password"
-                    type="password"
-                    required
-                    minlength="6"
-                    placeholder="Digite novamente"
-                >
+            <label>Confirme a nova senha
+                <div class="password-field">
+                    <input id="confirm-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Digite novamente">
+                    <button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+                </div>
             </label>
-
-            <button class="btn full" type="submit">
-                SALVAR NOVA SENHA
-            </button>
-
-            <p id="message" class="message"></p>
-
+            <button class="btn full" type="submit">SALVAR NOVA SENHA</button>
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+            <p class="muted"><a href="login.html">Voltar para entrar</a></p>
         </form>
-
     </main>
-
-    <script type="module" src="script.js?v=revisao-geral-1"></script>
-
+    <script type="module" src="script.js?v=20261201-profissional"></script>
 </body>
 </html>
