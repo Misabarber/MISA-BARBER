@@ -272,7 +272,7 @@ if (confirmationForm) {
         const { data, error } = await supabase.auth.verifyOtp({
             email,
             token,
-            type: "email"
+            type: "signup"
         });
 
         botao.disabled = false;
