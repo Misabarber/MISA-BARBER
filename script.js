@@ -282,6 +282,8 @@ if (confirmationForm) {
             return;
         }
 
+        // A confirmação cria uma sessão; registre também o prazo local de 30 minutos.
+        marcarLogin30Minutos();
         mostrarMensagem("message", "E-mail confirmado! Redirecionando...");
         setTimeout(async () => {
             const { data: perfil } = await supabase
