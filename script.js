@@ -226,7 +226,7 @@ if (!configurado) {
 
         mostrarMensagem("message", "Criando sua conta...");
 
-        const paginaConfirmacao = "https://gahrlk03.github.io/MISA-BARBER/confirmacao.html";
+        const paginaConfirmacao = "https://misabarber.github.io/MISA-BARBER/confirmacao.html";
 
         const { error } = await supabase.auth.signUp({
             email,
@@ -446,7 +446,7 @@ if (recuperarSenha) {
 
         mostrarMensagem("message", "Enviando e-mail de recuperação...");
 
-        const paginaRecuperacao = "https://gahrlk03.github.io/MISA-BARBER/redefinir-senha.html";
+        const paginaRecuperacao = "https://misabarber.github.io/MISA-BARBER/redefinir-senha.html";
 
         const { error } = await supabase.auth.resetPasswordForEmail(
             email,
