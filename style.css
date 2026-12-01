@@ -598,3 +598,76 @@ footer { margin-top:40px; }
   .upcoming-booking { align-items:flex-start; flex-wrap:wrap; }
   .upcoming-status { margin-left:auto; }
 }
+
+
+/* FINALIZACAO VISUAL — EXPERIENCIA PROFISSIONAL */
+:root {
+  --surface-raised: #1b2820;
+  --mint-soft: rgba(181,227,194,.10);
+  --focus-ring: 0 0 0 3px rgba(181,227,194,.22);
+}
+::selection { background:var(--mint); color:var(--bg); }
+body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+img { max-width:100%; }
+a,button,input,select,textarea { -webkit-tap-highlight-color:transparent; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid var(--mint); outline-offset:3px;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--mint); box-shadow:var(--focus-ring); }
+input::placeholder,textarea::placeholder { color:#718077; opacity:1; }
+.form-card { border-color:rgba(181,227,194,.18); }
+.form-card h1 { letter-spacing:-.035em; }
+.form-card .muted { line-height:1.75; }
+.message { min-height:1.5em; margin-top:12px; }
+.password-toggle { color:var(--mint)!important; }
+.password-toggle:focus-visible { outline:2px solid var(--mint); outline-offset:1px; }
+.panel,.stat-card,.item,.form-card { backdrop-filter:blur(8px); }
+.panel { border-color:rgba(181,227,194,.13); }
+.btn { box-shadow:0 5px 16px rgba(0,0,0,.14); }
+.btn:disabled { box-shadow:none; }
+.calendar-day:disabled,.time-button:disabled { cursor:not-allowed; opacity:.35; }
+[hidden] { display:none!important; }
+.success-modal,.panel,.stat-card { overflow-wrap:anywhere; }
+footer { gap:14px; }
+footer .logo { font-size:16px; }
+footer small { line-height:1.6; }
+@media (max-width:850px) {
+  .topo { padding:14px 5%; }
+  .hero { min-height:auto; padding:130px 6% 75px; border-radius:0 0 48px 20px; }
+  .hero-grid { gap:26px; }
+  .hero-foto img { height:320px; }
+}
+@media (max-width:600px) {
+  body { font-size:14px; }
+  .topo { align-items:flex-start; flex-direction:column; gap:10px; }
+  nav { width:100%; justify-content:flex-start; gap:15px; }
+  nav a,.link-button { font-size:12px; }
+  .hero { padding:65px 6% 55px; }
+  body:has(.hero-grid) .topo { position:relative; padding:16px 6%; background:var(--mint); }
+  .hero h1 { font-size:clamp(54px,17vw,82px); }
+  .hero-foto { min-height:220px; }
+  .hero-foto img { height:260px; }
+  .form-page { min-height:calc(100vh - 110px); padding:28px 14px; }
+  .form-card { padding:24px 19px; border-radius:15px; }
+  .form-card.wide { padding:22px 15px; }
+  .form-card h1,.admin h1 { font-size:26px; }
+  .section { padding:42px 5%; }
+  .admin-grid { grid-template-columns:1fr; }
+  .dashboard-heading,.upcoming-heading { align-items:flex-start; flex-direction:column; }
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .charts-grid { grid-template-columns:1fr; }
+  footer { align-items:flex-start; flex-direction:column; padding:26px 6%; }
+}
+@media (max-width:360px) {
+  .form-card { padding:20px 15px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .admin-calendar { padding:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
