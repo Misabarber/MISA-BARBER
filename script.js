@@ -607,6 +607,85 @@ async function carregarServicosAgendamento() {
 
     renderizarCalendario();
     atualizarResumo();
+    carregarPlanoCliente();
+}
+
+// PLANO MENSAL DO CLIENTE
+async function carregarPlanoCliente() {
+    const area = $("membership-area");
+    if (!area) return;
+    const usuario = await usuarioAtual();
+    if (!usuario) return;
+
+    const { data: planos, error: erroPlanos } = await supabase
+        .from("membership_plans")
+        .select("id,name,description,monthly_price,cuts_per_month")
+        .eq("active", true)
+        .eq("name", "Plano 4 cortes")
+        .limit(1);
+
+    if (erroPlanos || !planos?.length) {
+        area.innerHTML = "<p>Plano mensal indisponível no momento.</p>";
+        return;
+    }
+
+    const plano = planos[0];
+    const { data: assinaturas, error } = await supabase
+        .from("customer_subscriptions")
+        .select("id,starts_on,ends_on,cuts_total,cuts_used,status,payment_status")
+        .eq("customer_id", usuario.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+    if (error) {
+        area.innerHTML = "<p>Não foi possível consultar seu plano.</p>";
+        return;
+    }
+
+    const assinatura = assinaturas?.[0];
+    if (assinatura && assinatura.status === "active" && assinatura.payment_status === "paid" && assinatura.ends_on >= dataHoje()) {
+        const restantes = Math.max(0, assinatura.cuts_total - assinatura.cuts_used);
+        area.innerHTML = `
+            <article class="item">
+                <strong>Seu Plano 4 cortes está ativo</strong>
+                <p>Créditos restantes: <strong>${restantes} de ${assinatura.cuts_total}</strong></p>
+                <p>Válido até: ${formatarData(assinatura.ends_on)}</p>
+                <p class="muted">Válido para corte navalhado ou corte tesoura. O crédito é descontado quando o atendimento é concluído.</p>
+            </article>`;
+        return;
+    }
+
+    if (assinatura && assinatura.status === "pending") {
+        area.innerHTML = `
+            <article class="item">
+                <strong>Solicitação do plano recebida</strong>
+                <p>Valor: ${dinheiro(plano.monthly_price)} por mês</p>
+                <p class="muted">Aguardando confirmação do pagamento e ativação pelo barbeiro. Os créditos ainda não estão liberados.</p>
+            </article>`;
+        return;
+    }
+
+    area.innerHTML = `
+        <article class="item">
+            <strong>${escapar(plano.name)} — ${dinheiro(plano.monthly_price)}/mês</strong>
+            <p>${escapar(plano.description || "4 cortes por mês, para corte navalhado ou corte tesoura.")}</p>
+            <p>Você recebe ${plano.cuts_per_month} créditos a cada ciclo mensal.</p>
+            <button class="btn full" id="request-membership" type="button">SOLICITAR PLANO</button>
+            <p class="muted">A assinatura será ativada após a confirmação do pagamento pelo barbeiro.</p>
+        </article>`;
+
+    $("request-membership")?.addEventListener("click", async evento => {
+        const botao = evento.currentTarget;
+        botao.disabled = true;
+        const { error: erroSolicitacao } = await supabase.rpc("request_subscription", { p_plan_id: plano.id });
+        if (erroSolicitacao) {
+            botao.disabled = false;
+            alert(erroSolicitacao.message);
+            return;
+        }
+        await carregarPlanoCliente();
+        alert("Solicitação enviada! Aguarde a confirmação do barbeiro.");
+    });
 }
 
 // MOSTRAR PREÇO E DURAÇÃO
@@ -918,6 +997,23 @@ async function carregarMeusAgendamentos() {
     const usuario = await exigirLogin();
     if (!usuario) return;
 
+    const areaPlano = $("my-membership");
+    if (areaPlano) {
+        const { data: planos } = await supabase
+            .from("customer_subscriptions")
+            .select("cuts_total,cuts_used,ends_on,status,payment_status,membership_plans(name)")
+            .eq("customer_id", usuario.id)
+            .eq("status", "active")
+            .eq("payment_status", "paid")
+            .gte("ends_on", dataHoje())
+            .order("created_at", { ascending: false })
+            .limit(1);
+        const plano = planos?.[0];
+        areaPlano.innerHTML = plano
+            ? `<article class="item"><strong>${escapar(plano.membership_plans?.name || "Plano mensal")}</strong><p>Créditos restantes: <strong>${Math.max(0, plano.cuts_total - plano.cuts_used)} de ${plano.cuts_total}</strong></p><p>Válido até: ${formatarData(plano.ends_on)}</p></article>`
+            : "<p>Você não possui um plano mensal ativo.</p>";
+    }
+
     const { data, error } = await supabase
         .from("appointments")
         .select(`
@@ -1212,7 +1308,7 @@ if ($("admin-date")) {
 if ($("load-admin")) {
     $("load-admin").addEventListener("click", async () => { await carregarCalendarioAdmin(); await carregarAgendaAdmin(); });
 }
-if ($("admin-calendar")) { carregarCalendarioAdmin(); carregarAgendaAdmin(); carregarProximosAgendamentos(); }
+if ($("admin-calendar")) { carregarCalendarioAdmin(); carregarAgendaAdmin(); carregarProximosAgendamentos(); carregarAssinaturasAdmin(); }
 
 // ADMIN: SERVIÇOS
 
@@ -1394,6 +1490,60 @@ if (serviceForm) {
         serviceForm.reset();
         mostrarMensagem("service-message", "Serviço cadastrado!");
         await carregarServicosAdmin();
+    });
+}
+
+
+// ADMIN: PLANOS E RENOVAÇÕES
+async function carregarAssinaturasAdmin() {
+    const container = $("admin-subscriptions");
+    if (!container) return;
+    const { data, error } = await supabase
+        .from("customer_subscriptions")
+        .select("id,customer_id,starts_on,ends_on,cuts_total,cuts_used,status,payment_status,created_at,membership_plans(name,monthly_price)")
+        .order("created_at", { ascending: false });
+    if (error) {
+        container.textContent = "Erro ao carregar planos: " + error.message;
+        return;
+    }
+    const ids = [...new Set((data || []).map(item => item.customer_id))];
+    let perfis = {};
+    if (ids.length) {
+        const { data: clientes } = await supabase.from("profiles").select("id,full_name,phone").in("id", ids);
+        (clientes || []).forEach(cliente => { perfis[cliente.id] = cliente; });
+    }
+    const statusTexto = { pending: "Aguardando pagamento", active: "Ativo", expired: "Expirado", cancelled: "Cancelado" };
+    container.innerHTML = (data || []).map(item => {
+        const cliente = perfis[item.customer_id] || {};
+        const aguardando = item.status === "pending";
+        return `<article class="item">
+            <strong>${escapar(cliente.full_name || "Cliente")}</strong>
+            <p>Telefone: ${escapar(cliente.phone || "Não informado")}</p>
+            <p>Plano: ${escapar(item.membership_plans?.name || "Plano mensal")} — ${dinheiro(item.membership_plans?.monthly_price || 0)}</p>
+            <p>Status: ${statusTexto[item.status] || item.status} · Pagamento: ${item.payment_status === "paid" ? "Pago" : "Pendente"}</p>
+            <p>Créditos: ${item.cuts_used}/${item.cuts_total} utilizados · Validade: ${formatarData(item.ends_on)}</p>
+            ${aguardando ? `<button class="btn small" type="button" data-activate-subscription="${item.id}">CONFIRMAR PAGAMENTO E ATIVAR</button>` : ""}
+            ${item.status === "active" ? `<button class="btn small" type="button" data-renew-subscription="${item.id}">RENOVAR POR MAIS 1 MÊS</button>` : ""}
+        </article>`;
+    }).join("") || "<p>Nenhuma assinatura solicitada.</p>";
+
+    container.querySelectorAll("[data-activate-subscription], [data-renew-subscription]").forEach(botao => {
+        botao.addEventListener("click", async () => {
+            if (!await exigirAdmin()) return;
+            const acao = botao.hasAttribute("data-renew-subscription") ? "renovar" : "ativar";
+            if (!confirm(`Confirma ${acao} esta assinatura? Verifique se o pagamento de R$ 80,00 foi recebido.`)) return;
+            botao.disabled = true;
+            const { error: erroAtivacao } = await supabase.rpc("admin_activate_subscription", {
+                p_subscription_id: botao.dataset.activateSubscription || botao.dataset.renewSubscription
+            });
+            if (erroAtivacao) {
+                botao.disabled = false;
+                alert(erroAtivacao.message);
+                return;
+            }
+            alert("Plano ativado/renovado. Os 4 créditos foram liberados para o novo ciclo.");
+            await carregarAssinaturasAdmin();
+        });
     });
 }
 
