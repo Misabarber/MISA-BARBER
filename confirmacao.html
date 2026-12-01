@@ -6,7 +6,7 @@
     <title>Confirmar e-mail | MISA BARBER</title>
     <meta name="description" content="Confirme seu cadastro na MISA BARBER com o código enviado por e-mail.">
     <meta name="theme-color" content="#090D0A">
-    <link rel="stylesheet" href="style.css?v=20261201-profissional">
+    <link rel="stylesheet" href="style.css?v=20261201-codigo8">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -19,12 +19,12 @@
         <form id="confirmation-form" class="form-card">
             <p class="eyebrow">CONFIRMAÇÃO DE CONTA</p>
             <h1>Confirme seu e-mail</h1>
-            <p class="muted">Digite o código de 6 dígitos enviado para seu e-mail. Confira também o spam.</p>
+            <p class="muted">Digite o código de 8 dígitos enviado para seu e-mail. Confira também o spam.</p>
             <label>E-mail
                 <input id="confirmation-email" type="email" required autocomplete="email" placeholder="seu@email.com">
             </label>
             <label>Código de confirmação
-                <input id="confirmation-code" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="Código recebido por e-mail">
+                <input id="confirmation-code" inputmode="numeric" autocomplete="one-time-code" required minlength="8" maxlength="8" pattern="[0-9]{8}" placeholder="Digite os 8 dígitos">
             </label>
             <button class="btn full" type="submit">CONFIRMAR E-MAIL</button>
             <button class="btn full" type="button" id="resend-confirmation">REENVIAR CÓDIGO</button>
@@ -32,7 +32,7 @@
             <p class="muted"><a href="login.html">Voltar para entrar</a></p>
         </form>
     </main>
-    <script type="module" src="script.js?v=20261201-profissional"></script>
+    <script type="module" src="script.js?v=20261201-codigo8"></script>
 
     <footer class="site-footer">
         <a class="logo" href="index.html">MISA BARBER</a>
